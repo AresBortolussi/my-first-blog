@@ -59,13 +59,14 @@ class JournalTest(TestCase):
             note.body = body
             note.save()
         response = self.client.get(markdown.get_absolute_url())
-        self.assertContains(response, "<h2>Decisione</h2>")
+        self.assertContains(response, '<h2 id="sezione-decisione">Decisione</h2>')
+        self.assertContains(response, 'href="#sezione-decisione"')
         self.assertContains(response, '<code class="language-sql">')
         self.assertNotContains(response, "<script>")
         self.assertNotContains(response, 'href="javascript:')
         response = self.client.get(plain.get_absolute_url())
         self.assertContains(response, "## Decisione")
-        self.assertNotContains(response, "<h2>Decisione</h2>")
+        self.assertNotContains(response, 'id="sezione-decisione"')
 
     def test_related_and_featured_keep_unpublished_notes_private(self):
         self.make("hidden", topic="Sistemi")
@@ -76,3 +77,13 @@ class JournalTest(TestCase):
         response = self.client.get(public.get_absolute_url())
         self.assertContains(response, "Nota other")
         self.assertNotContains(response, "Nota hidden")
+
+    def test_index_links_are_unique_and_escape_inline_content(self):
+        note = self.make("index", state="published", body_format="markdown")
+        note.body = "# Dati & API\n\n## Dati & API\n\n### Esempio con `SELECT`\n\n## Dati API 2"
+        note.save()
+        response = self.client.get(note.get_absolute_url())
+        for anchor in ("dati-api", "dati-api-2", "esempio-con-select", "dati-api-2-2"):
+            self.assertContains(response, f'id="sezione-{anchor}"', count=1)
+            self.assertContains(response, f'href="#sezione-{anchor}"', count=1)
+        self.assertContains(response, "Dati &amp; API")

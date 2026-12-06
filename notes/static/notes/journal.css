@@ -93,3 +93,48 @@ p { margin: 0; }
 .story-body blockquote { margin-inline: 0; padding-inline: 1rem; color: var(--muted); font-style: italic; }
 .story-body table { width: 100%; border-collapse: collapse; font-size: .9em; }
 .story-body th, .story-body td { border-bottom: 1px solid var(--rule); padding: .45rem .6rem; }
+
+.reader-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1.15rem; color: var(--muted); font: .85rem/1.4 var(--sans); }
+.reader-tools button, .code-frame button {
+  background: transparent;
+  border: 1px solid currentColor;
+  color: inherit;
+  font: inherit;
+  padding: .3rem .65rem;
+  cursor: pointer;
+}
+.reader-tools button:hover, .reader-tools button[aria-pressed="true"], .code-frame button:hover { color: var(--accent); }
+.story-index { margin-top: 1.4rem; border-block: 1px solid var(--rule); padding-block: .8rem; font-size: .9rem; }
+.story-index summary { cursor: pointer; font-weight: 650; }
+.story-index ul { margin: .85rem 0 0; padding: 0; list-style: none; }
+.story-index li + li { margin-top: .5rem; }
+.story-index .index-nested { margin-inline-start: .7rem; }
+.story-index [aria-current="location"] { color: var(--accent); font-weight: 650; }
+.story-body [id] { scroll-margin-top: 1.5rem; }
+.story-body :target { color: var(--accent); }
+.code-frame { margin: 1.25rem 0; border: 1px solid var(--rule); background: var(--feature); }
+.code-frame figcaption { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; padding: .5rem .85rem; border-bottom: 1px solid var(--rule); color: var(--muted); font: .8rem/1.4 var(--sans); }
+.code-frame pre { margin: 0; }
+.copy-status { margin-inline-start: auto; }
+:root[data-reader-theme="night"] {
+  color-scheme: dark;
+  --paper: #17201d;
+  --ink: #edf0e7;
+  --muted: #b6c5b9;
+  --accent: #ffad95;
+  --rule: #75867b;
+  --field: #232e28;
+  --feature: #25332b;
+}
+@media (min-width: 66rem) {
+  .reading-indexed { max-width: 65rem; display: grid; grid-template-columns: minmax(0, 48rem) minmax(0, 13rem); column-gap: 4rem; align-items: start; }
+  .reading-indexed > :not(.story-index) { grid-column: 1; }
+  .reading-indexed > .story-index { grid-column: 2; grid-row: 3; position: sticky; top: 2rem; max-height: calc(100dvh - 4rem); overflow: auto; }
+  .reading-indexed > .story-body { grid-row: 3; }
+  .reading-indexed > .back { justify-self: start; }
+}
+@media print {
+  :root[data-reader-theme="night"] { color-scheme: light; --paper: white; --ink: black; --muted: #333; --rule: #777; --feature: #eee; --accent: #333; }
+  .reader-tools, .story-index, .code-frame button, .copy-status { display: none; }
+  .code-frame { break-inside: avoid; }
+}

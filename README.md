@@ -21,6 +21,11 @@ e blocchi di codice. Il renderer disattiva l’HTML incorporato e le immagini
 esterne. Dopo aver salvato, il link **Apri anteprima della nota salvata**
 mostra il risultato solo agli utenti con accesso alla nota in redazione.
 
+Le note Markdown generano un indice dai titoli con collegamenti diretti alle
+sezioni. Nella pagina di lettura trovi anche il tempo stimato, il tema notturno
+e la copia dei blocchi di codice sui browser che supportano gli appunti.
+L’indice e il testo sono disponibili anche senza JavaScript.
+
 Dopo l’aggiornamento, eseguire `python manage.py migrate` prima di avviare
 il sito. Eseguire anche `python manage.py collectstatic --noinput` quando
 si distribuiscono gli asset tramite un server web.

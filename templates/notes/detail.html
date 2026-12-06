@@ -1,25 +1,41 @@
 {% extends 'notes/base.html' %}
-{% load journal_text %}
+{% load journal_text static %}
 {% block title %}{{ note.title }} · Technical Journal{% endblock %}
 {% block metadata %}
 <meta name="description" content="{{ note.summary }}">
 {% if preview %}<meta name="robots" content="noindex">{% endif %}
+<script src="{% static 'notes/reader.js' %}" defer></script>
 {% endblock %}
 {% block content %}
-<div class="reading">
+{% render_note note as rendered %}
+<div class="reading{% if rendered.sections %} reading-indexed{% endif %}">
   {% if preview %}
     <p class="preview"><strong>Anteprima redazionale</strong> · <a href="{% url 'admin:notes_note_change' note.pk %}">Torna alla modifica</a></p>
   {% else %}
     <a class="back" href="{% url 'index' %}#archivio">← Archivio</a>
   {% endif %}
-  <article>
-    <header class="story-heading">
-      {% include "notes/note-meta.html" %}
-      <h1>{{ note.title }}</h1>
-      <p class="standfirst">{{ note.summary }}</p>
-    </header>
-    <div class="story-body {% if note.body_format == "plain" %}plain-text{% endif %}">{% note_body note %}</div>
-  </article>
+  <header class="story-heading">
+    {% include "notes/note-meta.html" %}
+    <h1>{{ note.title }}</h1>
+    <p class="standfirst">{{ note.summary }}</p>
+    <div class="reader-tools">
+      <span>{{ rendered.minutes }} min di lettura</span>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" hidden>Lettura notturna</button>
+    </div>
+  </header>
+  {% if rendered.sections %}
+    <nav class="story-index" aria-label="Indice della nota">
+      <details open>
+        <summary>In questa nota</summary>
+        <ul role="list">
+          {% for section in rendered.sections %}
+            <li{% if section.nested %} class="index-nested"{% endif %}><a href="#{{ section.id }}">{{ section.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </details>
+    </nav>
+  {% endif %}
+  <article class="story-body{% if note.body_format == 'plain' %} plain-text{% endif %}" aria-label="Testo della nota">{{ rendered.html }}</article>
   {% if related %}
     <aside class="related" aria-labelledby="related-title">
       <h2 id="related-title">Sullo stesso argomento</h2>
