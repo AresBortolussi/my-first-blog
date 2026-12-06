@@ -15,7 +15,15 @@ export DJANGO_SECRET_KEY="$(.venv/bin/python -c 'import secrets; print(secrets.t
 .venv/bin/python manage.py runserver 127.0.0.1:8000
 ```
 
-Aprire `/admin/` per creare note. Una nota è pubblica solo se lo stato è `published` e la data di pubblicazione è già trascorsa. Le bozze e le note future sono escluse da ricerca, dettaglio e RSS. Il corpo è testo semplice con escaping HTML: nessuno script o HTML editoriale viene interpretato.
+Aprire `/admin/` per creare note. Una nota è pubblica solo se lo stato è `published` e la data di pubblicazione è già trascorsa. Le bozze e le note future sono escluse da ricerca, dettaglio e RSS. Le note già salvate conservano il formato testo. Per una nuova nota,
+la redazione può scegliere Markdown per usare titoli, liste, link, tabelle
+e blocchi di codice. Il renderer disattiva l’HTML incorporato e le immagini
+esterne. Dopo aver salvato, il link **Apri anteprima della nota salvata**
+mostra il risultato solo agli utenti con accesso alla nota in redazione.
+
+Dopo l’aggiornamento, eseguire `python manage.py migrate` prima di avviare
+il sito. Eseguire anche `python manage.py collectstatic --noinput` quando
+si distribuiscono gli asset tramite un server web.
 
 ## Verifica
 

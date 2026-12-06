@@ -1,1 +1,64 @@
-{% extends 'notes/base.html' %}{% block content %}<p class="muted">SOFTWARE / DATI / SISTEMI</p><h1>Documentare il ragionamento.<br>Condividere il risultato.</h1><form method="get"><label>Cerca nelle note<br><input name="q" maxlength="200" value="{{ query }}" type="search"></label><label>Argomento<br><select name="topic"><option value="">Tutti</option>{% for item in topics %}<option{% if topic == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label><button type="submit">Cerca</button></form><p class="muted">{{ page.paginator.count }} note trovate</p>{% for note in page %}<article><time datetime="{{ note.published_at|date:'c' }}">{{ note.published_at|date:'d M Y' }}</time><h2><a href="{{ note.get_absolute_url }}">{{ note.title }}</a></h2><p>{{ note.summary }}</p><span class="muted">{{ note.topic }}</span></article>{% empty %}<p>Nessuna nota pubblicata corrisponde alla ricerca.</p>{% endfor %}<nav aria-label="Paginazione">{% if page.has_previous %}<a href="?q={{ query|urlencode }}&amp;topic={{ topic|urlencode }}&amp;page={{ page.previous_page_number }}">← Precedenti</a>{% endif %}<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?q={{ query|urlencode }}&amp;topic={{ topic|urlencode }}&amp;page={{ page.next_page_number }}">Successive →</a>{% endif %}</nav>{% endblock %}
+{% extends 'notes/base.html' %}
+{% block content %}
+<header class="intro">
+  <h1>Note di<br>progettazione<span>.</span></h1>
+  <p>Analisi di software, dati e sistemi. Scelte di progetto e ragioni per cui sono state prese.</p>
+</header>
+{% if featured %}
+  <article class="featured">
+    <div class="featured-label">Ultima pubblicazione</div>
+    <div>
+      {% include "notes/note-meta.html" with note=featured %}
+      <h2><a href="{{ featured.get_absolute_url }}">{{ featured.title }}</a></h2>
+      <p>{{ featured.summary }}</p>
+      <a class="read-link" href="{{ featured.get_absolute_url }}" aria-label="Leggi {{ featured.title }}">Leggi la nota <span aria-hidden="true">↗</span></a>
+    </div>
+  </article>
+{% endif %}
+<section class="archive" id="archivio" aria-labelledby="archive-title">
+  <div class="archive-heading">
+    <h2 id="archive-title">Archivio</h2>
+    <p>{% if page.paginator.count == 1 %}1 nota{% else %}{{ page.paginator.count }} note{% endif %}</p>
+  </div>
+  <form method="get" action="{% url 'index' %}#archivio" class="filters" role="search" aria-label="Cerca nell’archivio">
+    <label>Parole chiave
+      <input name="q" maxlength="200" value="{{ query }}" type="search" placeholder="Cerca nelle note">
+    </label>
+    <label>Argomento
+      <select name="topic">
+        <option value="">Tutti gli argomenti</option>
+        {% if unknown_topic %}<option selected>{{ topic }}</option>{% endif %}
+        {% for item in topics %}<option{% if topic == item %} selected{% endif %}>{{ item }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Cerca</button>
+  </form>
+  {% if query or topic %}<p><a href="{% url 'index' %}#archivio">Azzera i filtri</a></p>{% endif %}
+  {% for note in page %}
+    <article class="archive-entry">
+      {% include "notes/note-meta.html" %}
+      <div>
+        <h3><a href="{{ note.get_absolute_url }}">{{ note.title }}</a></h3>
+        <p>{{ note.summary }}</p>
+      </div>
+    </article>
+  {% empty %}
+    <div class="empty">
+      {% if query or topic %}
+        <h3>Nessuna nota trovata</h3>
+        <p>Prova altre parole chiave o scegli un altro argomento.</p>
+      {% else %}
+        <h3>Le note appariranno qui</h3>
+        <p>Puoi seguire le prossime pubblicazioni tramite il <a href="{% url 'feed' %}">feed RSS</a>.</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+  {% if page.has_other_pages %}
+    <nav class="pagination" aria-label="Paginazione">
+      {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}#archivio">← Precedenti</a>{% else %}<span></span>{% endif %}
+      <span>Pagina {{ page.number }} di {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}#archivio">Successive →</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

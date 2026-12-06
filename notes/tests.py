@@ -33,3 +33,46 @@ class JournalTest(TestCase):
         self.assertEqual(len(self.client.get('/?page=2').context['page']),2)
         response=self.client.get('/feed/');self.assertEqual(response.status_code,200)
         self.assertContains(response,'<rss')
+
+    def test_preview_requires_note_permission_and_is_private(self):
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Permission
+        from django.urls import reverse
+
+        staff = get_user_model().objects.create_user(username="editor", is_staff=True)
+        note = self.make("preview", topic="Sistemi")
+        url = reverse("admin:notes_note_preview", args=[note.pk])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(staff)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        staff.user_permissions.add(Permission.objects.get(codename="view_note"))
+        response = self.client.get(url)
+        self.assertContains(response, "Anteprima redazionale")
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        self.assertEqual(self.client.get(note.get_absolute_url()).status_code, 404)
+
+    def test_markdown_and_plain_notes_keep_their_own_format(self):
+        body = "## Decisione\n\n```sql\nSELECT 1;\n```\n\n<script></script>\n\n[link](javascript:alert)"
+        markdown = self.make("markdown", state="published", body_format="markdown")
+        plain = self.make("plain", state="published")
+        for note in (markdown, plain):
+            note.body = body
+            note.save()
+        response = self.client.get(markdown.get_absolute_url())
+        self.assertContains(response, "<h2>Decisione</h2>")
+        self.assertContains(response, '<code class="language-sql">')
+        self.assertNotContains(response, "<script>")
+        self.assertNotContains(response, 'href="javascript:')
+        response = self.client.get(plain.get_absolute_url())
+        self.assertContains(response, "## Decisione")
+        self.assertNotContains(response, "<h2>Decisione</h2>")
+
+    def test_related_and_featured_keep_unpublished_notes_private(self):
+        self.make("hidden", topic="Sistemi")
+        public = self.make("public", state="published", topic="Sistemi")
+        other = self.make("other", state="published", topic="Sistemi")
+        self.assertEqual(self.client.get("/").context["featured"], other)
+        self.assertIsNone(self.client.get("/?q=hidden").context["featured"])
+        response = self.client.get(public.get_absolute_url())
+        self.assertContains(response, "Nota other")
+        self.assertNotContains(response, "Nota hidden")

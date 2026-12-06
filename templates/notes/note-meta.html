@@ -1,0 +1,4 @@
+<p class="note-meta">
+  <time datetime="{{ note.published_at|date:'c' }}">{{ note.published_at|date:'j F Y' }}</time>
+  {% if note.topic %}<span>{{ note.topic }}</span>{% endif %}
+</p>

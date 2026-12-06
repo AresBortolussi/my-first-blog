@@ -6,6 +6,15 @@ class Note(models.Model):
     class State(models.TextChoices):
         DRAFT='draft','Bozza'
         PUBLISHED='published','Pubblicata'
+    class BodyFormat(models.TextChoices):
+        PLAIN = "plain", "Testo"
+        MARKDOWN = "markdown", "Markdown"
+
+    body_format = models.CharField(
+        max_length=8, choices=BodyFormat.choices, default=BodyFormat.PLAIN,
+        verbose_name="formato del testo",
+        help_text="Markdown supporta titoli, elenchi, tabelle, link e blocchi di codice.",
+    )
     title=models.CharField(max_length=180)
     slug=models.SlugField(unique=True,max_length=180)
     summary=models.CharField(max_length=350)
