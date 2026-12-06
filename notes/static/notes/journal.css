@@ -138,3 +138,15 @@ p { margin: 0; }
   .reader-tools, .story-index, .code-frame button, .copy-status { display: none; }
   .code-frame { break-inside: avoid; }
 }
+
+.decision { margin-block: 0 2.5rem; border-top: 2px solid var(--ink); scroll-margin-top: 1.5rem; }
+.decision > header { background: var(--feature); padding: clamp(1.15rem, 3vw, 2rem); }
+.decision h2 { font-size: clamp(1.8rem, 3.5vw, 2.5rem); margin-bottom: .6rem; }
+.decision header p { font: 1.25rem/1.5 var(--serif); max-width: 62ch; }
+.decision-conditions { padding-block: 1.2rem; }
+.decision h3 { font-size: 1.35rem; margin-bottom: .55rem; }
+.decision .note-meta { margin-top: .45rem; }
+.decision-events { margin: 0; padding: 0; list-style: none; }
+.decision-events li { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr); gap: .45rem 1rem; padding-block: .9rem; border-top: 1px solid var(--rule); }
+.decision-events li a { display: block; margin-top: .3rem; }
+@media (max-width: 35rem) { .decision-events li { grid-template-columns: minmax(0, 1fr); } }

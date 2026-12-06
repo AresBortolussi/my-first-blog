@@ -20,6 +20,7 @@
     <p class="standfirst">{{ note.summary }}</p>
     <div class="reader-tools">
       <span>{{ rendered.minutes }} min di lettura</span>
+      {% if decision %}<a href="#decisione">Decisione e riesami</a>{% endif %}
       <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" hidden>Lettura notturna</button>
     </div>
   </header>
@@ -36,6 +37,7 @@
     </nav>
   {% endif %}
   <article class="story-body{% if note.body_format == 'plain' %} plain-text{% endif %}" aria-label="Testo della nota">{{ rendered.html }}</article>
+  {% if decision %}{% include "notes/decision.html" %}{% endif %}
   {% if related %}
     <aside class="related" aria-labelledby="related-title">
       <h2 id="related-title">Sullo stesso argomento</h2>

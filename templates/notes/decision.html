@@ -1,0 +1,32 @@
+<section class="decision" id="decisione" aria-labelledby="decision-title">
+  <header>
+    <h2 id="decision-title">La decisione</h2>
+    <p>{{ decision.conclusion }}</p>
+  </header>
+  <div class="decision-conditions">
+    <h3>Cosa la farebbe cambiare</h3>
+    {{ decision.revisit_when|linebreaks }}
+    {% if decision.current %}<p class="note-meta">Ultimo esito · {{ decision.current.get_outcome_display }}</p>{% endif %}
+    {% if decision.next_review %}
+      <p class="note-meta">{% if decision.review_due %}Riesame in attesa dal{% else %}Riesame previsto il{% endif %} <time datetime="{{ decision.next_review|date:'Y-m-d' }}">{{ decision.next_review|date:'j F Y' }}</time></p>
+    {% endif %}
+  </div>
+  {% if decision.timeline %}
+    <h3 class="decision-history">Com’è cambiata</h3>
+    <ol class="decision-events" role="list">
+      {% for review in decision.timeline %}
+        <li>
+          <div class="note-meta">
+            <time datetime="{{ review.reviewed_on|date:'Y-m-d' }}">{{ review.reviewed_on|date:'j F Y' }}</time>
+            <span>{{ review.get_outcome_display }}</span>
+          </div>
+          <div>
+            {{ review.observation|linebreaks }}
+            {% if review.source %}<a href="{{ review.source }}" rel="noreferrer">Fonte del riesame</a>{% endif %}
+            {% if review.public_successor %}<a href="{{ review.public_successor.get_absolute_url }}">Decisione successiva · {{ review.public_successor.title }}</a>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+</section>

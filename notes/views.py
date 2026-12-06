@@ -2,6 +2,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 
+from .decision_view import decision_for
 from .models import visible_notes
 
 
@@ -26,4 +27,4 @@ def detail(request, slug):
     public = visible_notes()
     note = get_object_or_404(public, slug=slug)
     related = public.filter(topic=note.topic).exclude(pk=note.pk)[:3] if note.topic else []
-    return render(request, "notes/detail.html", {"note": note, "related": related})
+    return render(request, "notes/detail.html", {"note": note, "related": related, "decision": decision_for(note)})

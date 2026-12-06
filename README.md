@@ -39,3 +39,12 @@ SQLite è adatto a un piccolo sito editoriale. Per una distribuzione Internet oc
 ## Pulizia del repository
 
 Il nuovo albero non contiene il vecchio SQLite, bytecode o chiavi hardcoded. La cronologia precedente contiene una chiave Django di sviluppo e un database: non considerare quella chiave riutilizzabile e non assumere che la rimozione dal branch corrente cancelli la cronologia. La bonifica storica/creazione di un repository pulito è un passaggio distinto dalla revisione del codice.
+
+## Registro delle decisioni
+
+Da una nota salvata scegli **Registra la decisione**. Scrivi la conclusione e
+la condizione concreta che la farebbe cambiare. Puoi indicare una data di
+riesame. In **Apri decisione e riesami** registra poi l’esito, l’osservazione che
+lo giustifica, una fonte HTTP/HTTPS e, quando la decisione è superata, una nota
+successiva. La pagina pubblica mostra gli esiti alla data corrente e collega
+soltanto note già pubblicate. In redazione si possono correggere le voci.

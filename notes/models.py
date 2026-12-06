@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -32,3 +34,40 @@ class Note(models.Model):
 
 def visible_notes():
     return Note.objects.filter(state=Note.State.PUBLISHED,published_at__lte=timezone.now())
+
+
+class Decision(models.Model):
+    note = models.OneToOneField(Note, related_name="decision", on_delete=models.CASCADE)
+    conclusion = models.CharField("decisione", max_length=280)
+    revisit_when = models.TextField("cosa farebbe cambiare la decisione", max_length=1200)
+    review_on = models.DateField("data di riesame", blank=True, null=True)
+
+    def __str__(self):
+        return self.conclusion
+
+
+class DecisionReview(models.Model):
+    class Outcome(models.TextChoices):
+        CONFIRMED = "confirmed", "Confermata"
+        REOPENED = "reopened", "Riaperta"
+        SUPERSEDED = "superseded", "Superata"
+
+    decision = models.ForeignKey(Decision, related_name="reviews", on_delete=models.CASCADE)
+    reviewed_on = models.DateField("data")
+    outcome = models.CharField("esito", max_length=14, choices=Outcome.choices)
+    observation = models.TextField("cosa è cambiato", max_length=1600)
+    source = models.URLField("fonte", blank=True, validators=[URLValidator(schemes=["http", "https"])])
+    successor = models.ForeignKey(
+        Note, verbose_name="nota successiva", blank=True, null=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+
+    class Meta:
+        ordering = ["-reviewed_on", "-pk"]
+
+    def clean(self):
+        super().clean()
+        if self.successor_id and self.decision_id and self.successor_id == self.decision.note_id:
+            raise ValidationError({"successor": "Scegli una nota diversa da quella attuale."})
+        if self.successor_id and self.outcome != self.Outcome.SUPERSEDED:
+            raise ValidationError({"successor": "Collega la nuova nota a una decisione superata."})

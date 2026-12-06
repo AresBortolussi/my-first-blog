@@ -87,3 +87,27 @@ class JournalTest(TestCase):
             self.assertContains(response, f'id="sezione-{anchor}"', count=1)
             self.assertContains(response, f'href="#sezione-{anchor}"', count=1)
         self.assertContains(response, "Dati &amp; API")
+
+    def test_decision_timeline_links_only_to_visible_notes(self):
+        from django.utils.timezone import localdate
+        from .models import Decision, DecisionReview
+
+        note = self.make("original", state="published")
+        successor = self.make("next")
+        today = localdate()
+        decision = Decision.objects.create(note=note, conclusion="Usiamo SQLite",
+                                           revisit_when="Riesamina se serve scrittura concorrente",
+                                           review_on=today - timedelta(days=1))
+        DecisionReview.objects.create(decision=decision, reviewed_on=today, outcome="superseded",
+                                      observation="È cambiato il carico", successor=successor)
+        DecisionReview.objects.create(decision=decision, reviewed_on=today + timedelta(days=1),
+                                      outcome="confirmed", observation="Riesame futuro")
+        response = self.client.get(note.get_absolute_url())
+        self.assertContains(response, "Riesamina se serve scrittura concorrente")
+        self.assertContains(response, "È cambiato il carico")
+        self.assertNotContains(response, "Riesame futuro")
+        self.assertNotContains(response, "Nota next")
+        successor.state = "published"
+        successor.published_at = timezone.now()
+        successor.save()
+        self.assertContains(self.client.get(note.get_absolute_url()), "Nota next")
